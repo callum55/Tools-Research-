@@ -1,17 +1,26 @@
-Read ~/.config/herdr-app/AGENTS.md first.
+Continue the Herdr image task. Do these checks in order. Report each result.
 
-Goal: show a PNG image in a Herdr terminal pane.
-Do not install packages. Use only the shell, base64 and printf.
+Rules:
+- Do not install, download or update anything.
+- Do not stop or restart herdr-core.
+- Do not change my rc files or my PowerShell profile.
+- Use a PNG that is already on this PC, 200 to 400 pixels wide.
+- Do not try a repair. Report only.
 
 Facts:
-- Herdr terminals display the Kitty graphics protocol natively.
-- Send pixels inline. File and shared-memory transfer are not available.
-- Command: ESC _G <keys> ; <base64> ESC \
-- First chunk: a=T,f=100,m=1. Next chunks: m=1. Last chunk: m=0.
-- Maximum 4096 base64 bytes for each chunk. PNG only.
+- With no i= key, the terminal sends no reply. "No error" proves nothing.
+- C=1 and placeholders are not necessary to draw an image.
+- On Windows, System32\conhost.exe drops Kitty APC data. The bundled conpty\x64\OpenConsole.exe passes it.
 
-Tasks:
-1. Write a shell function kimg <file.png>. Show me the code before you add it to my shell rc file.
-2. Your tool shell does not draw to a pane. Open a real pane with herdr-app do pane.split:right, then send the command with hc send (see hc --help).
-3. Run herdr-app shot and examine the PNG. Tell me if the image shows.
-4. If it fails, give me the output of herdr-app status. Do not use chafa, kitten or imgcat.
+Checks:
+1. In t2s (Git Bash), run:
+   printf '\033_Gi=31,s=1,v=1,a=q,t=d,f=24;AAAA\033\\'; IFS= read -rs -t 2 -d '\' r; printf '%q\n' "$r"
+   Good result: $'\E_Gi=31;OK\E'. Bad result: ''.
+2. In PowerShell, run:
+   Get-CimInstance Win32_Process | ? Name -match 'conhost|OpenConsole' | select Name,ExecutablePath,ParentProcessId
+   Tell me which host is the child of herdr-core.
+3. In t2s (Git Bash), send the PNG with kimg. Add i=7 to the first chunk and print the reply.
+4. In t3 (PowerShell), send the same PNG with [Console]::Write. Use 4096-character chunks and add i=7.
+5. Run herdr-app shot after steps 3 and 4. Tell me if the image shows.
+
+Final report: one line for each check, then stop.
