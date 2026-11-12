@@ -1,5 +1,17 @@
-Principle for this MR: existing behaviour must not change. The MCP adds; REST, the web UI and Temporal callers must behave exactly as before. Check !61 against that and fix:
-1. on_complete chains only fire for jobs dispatched through MCP. Jobs dispatched via REST (web UI, Temporal, anything else) never chain, even if the agent has on_complete set. Add a test for each case.
-2. Confirm REST /api/dispatch, /api/dispatch/stream and /api/dispatched-results return exactly what they did before: same events, same fields, same deltas. List anything that changed.
-3. Confirm the allow_as_subagent code changes nothing while the flag is false.
-Report, push to !61, then stop.
+Read ~/.config/herdr-app/AGENTS.md first.
+
+Goal: show a PNG image in a Herdr terminal pane.
+Do not install packages. Use only the shell, base64 and printf.
+
+Facts:
+- Herdr terminals display the Kitty graphics protocol natively.
+- Send pixels inline. File and shared-memory transfer are not available.
+- Command: ESC _G <keys> ; <base64> ESC \
+- First chunk: a=T,f=100,m=1. Next chunks: m=1. Last chunk: m=0.
+- Maximum 4096 base64 bytes for each chunk. PNG only.
+
+Tasks:
+1. Write a shell function kimg <file.png>. Show me the code before you add it to my shell rc file.
+2. Your tool shell does not draw to a pane. Open a real pane with herdr-app do pane.split:right, then send the command with hc send (see hc --help).
+3. Run herdr-app shot and examine the PNG. Tell me if the image shows.
+4. If it fails, give me the output of herdr-app status. Do not use chafa, kitten or imgcat.
